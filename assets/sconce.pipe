@@ -1,0 +1,8 @@
+# Ribbed metal lantern, illustrative furnishing for the sandstone towers.
+back = box(.38,.055,.68,at=(0,.02,0)) | bevel(all,.012,2) | mat("copper")
+brackets = box(.1,.24,.055,at=[(0,-.104,z) for z in (-.25,.25)]) | bevel(all,.014,2) | mat("steel")
+diffuser = cyl(.129,.42,segs=16,at=(0,-.223,0)) | mat(color=(1,.82,.49),roughness=.51)
+rings = pipe(.153,.134,.024,segs=16,at=[(0,-.223,.09*i) for i in range(-2,3)]) | mat("copper")
+rods = cyl(.008,.46,segs=6,at=[(.143*cos(i*pi/3),-.223+.143*sin(i*pi/3),0) for i in range(6)]) | mat("brushed_steel")
+hood = cone(.194,.112,.079,segs=16,at=(0,-.223,.242)) | mat("copper")
+base = cone(.112,.16,.065,segs=16,at=(0,-.223,-.237)) | mat("copper")

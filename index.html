@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1c19"><title>Red Rocks • Park &amp; Amphitheatre</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23b94b26' d='M0 34L16 7L20 34M23 34L25 13L40 34'/%3E%3C/svg%3E">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/webgpu":"./lib/three.webgpu.min.js"}}</script>
+</head>
+<body>
+<div id="view"></div>
+<div id="ui">
+<div class="fade"></div>
+<header>
+<button class="brand" id="home" title="Return to the amphitheatre" aria-label="Return to the amphitheatre">
+<svg viewBox="0 0 54 40" class="mark"><path fill="currentColor" d="M1 31L19 4l3-1-1 9L9 31zm11 0L21 16l-1 15zm17 0L31 7l4 3 4 21zm13 0-4-18 15 18zM2 34h50v2H2z"/></svg>
+<span>Red Rocks<small>PARK &amp; AMPHITHEATRE</small></span></button>
+<div class="top">
+<button id="conditions" class="glass" data-ico="sun" title="Time and weather"><span id="time"></span></button>
+<button id="sound" data-ico="muted" class="glass icon" aria-label="Audio settings" title="Soundscape"></button>
+<button id="settings" data-ico="settings" class="glass icon" aria-label="Settings" title="Settings"></button>
+<button id="full" data-ico="full" class="glass icon" aria-label="Fullscreen" title="Fullscreen (F)"></button>
+</div></header>
+<div id="place">
+<button id="locations" aria-label="Select location" title="Select location (L)"><small id="kicker">MORRISON, COLORADO</small><span><b id="location">Amphitheatre</b><i data-ico="down"></i></span></button>
+</div>
+<nav id="modes" aria-label="Explore"></nav>
+<button id="map" class="glass" data-ico="map" title="Venue map (M)">Map</button>
+<button id="help" class="glass icon" title="How to explore (?)" aria-label="How to explore">?</button>
+<div id="tip"></div><div id="prompt"></div>
+<aside id="panel" hidden><div class="ptop"><h2></h2><button class="icon" data-ico="x" title="Close panel" aria-label="Close panel" id="close"></button></div><div id="body"></div></aside>
+</div>
+<div id="touch" hidden><div id="pad"><span></span></div><div id="lift"><button aria-label="Ascend">+</button><button aria-label="Descend">−</button></div></div>
+<button id="show" hidden>Show controls</button>
+<div id="load"><div class="loading">Red Rocks<small id="status">Opening the park</small><div class="line"></div></div></div>
+<script>
+function failure(e){let l=document.getElementById('load'); l.hidden=false;document.getElementById('status').textContent='Could not open the park. '+(e?.message||e)+' ';if(!l.querySelector('button')){let b=document.createElement('button');b.textContent='Retry in WebGL 2';b.onclick=()=>location.search='?gl=1';l.firstElementChild.append(b)}}
+if(location.protocol==='file:')failure('Open the GitHub Pages site or serve the project over HTTP.')
+else import('./main.js').then(m=>m.start()).catch(e=>{console.error(e);failure(e)});
+</script>
+</body></html>
