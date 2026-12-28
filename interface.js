@@ -22,7 +22,7 @@ const people=['Empty park','Day visitors','Fitness','Tourists','Concert arrival'
 const format=h=>{let t=Math.round(h*60)%1440;return (Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t>=720?' PM':' AM')};
 export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
   const S=C.state,body=$('body'),panel=$('panel');
-  let key='',tipTimer,scope=false,mostRecent='',lastPlace=null;
+  let key='',tipTimer,scope='Park',mostRecent='',lastPlace=null;
   document.querySelectorAll('[data-ico]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.ico)));
   function note(t,ms=3000){
     clearTimeout(tipTimer);$('tip').textContent=t;tipTimer=setTimeout(()=>$('tip').textContent='',ms)
@@ -56,7 +56,7 @@ export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
   }
   function pair(){return el('div','','pair')}
   const heading=t=>el('h3',t),para=t=>el('p',t);
-  function choose(p){nav.go(p);close();note(p.name,1550)}
+  function choose(p){nav.go(p);close();note(p.name==='Denver skyline'?'Downtown Denver   ·   20.5 km   ·   Scroll to zoom':p.name,2300)}
   function list(pts,number=false){
     const wrap=el('div','','list');
     pts.forEach((p,i)=>{
@@ -70,7 +70,13 @@ export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
     if(lastPlace)para(lastPlace.info);
     const search=el('input');search.placeholder='Find a location';search.type='search';search.setAttribute('aria-label','Find a location');
     const cutoff=C.points.findIndex(a=>a.name==='On stage'),all=C.points,building=all.findIndex(p=>p.name==='Top Plaza');
-    const groups=[['Amphitheatre',[all[0],...all.slice(cutoff,building)]],['Buildings & amenities',all.slice(building).filter(a=>!a.fly)],['Parking & approaches',all.slice(1,cutoff)],['Aerial views',all.slice(1).filter(p=>p.fly)]];
+    const highlights=['Tunnel entrance','Signature tunnel','Rock Ridge Tunnel','Denver skyline','South lots overlook','Trading Post','Upper South Lot','Lower South Lot 1','Lower South Lot 2'];
+    const other=p=>!highlights.includes(p.name);
+    const groups=[['Tunnels, skyline & south side',highlights.map(name=>all.find(p=>p.name===name))],
+      ['Amphitheatre',[all[0],...all.slice(cutoff,building)]],
+      ['Buildings & amenities',all.slice(building).filter(a=>!a.fly&&other(a))],
+      ['Parking & approaches',all.slice(1,cutoff).filter(other)],
+      ['Aerial views',all.slice(1).filter(p=>p.fly&&other(p))]];
     function show(){
       while(search.nextSibling)search.nextSibling.remove();
       for(const [t,pts] of groups){
@@ -82,9 +88,14 @@ export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
   }
   function map(){
     open('map','Venue map');
-    const r=pair();button('Park & parking',()=>{scope=false;map()},r,'soft'+(!scope?' sel':''));button('Amphitheatre',()=>{scope=true;map()},r,'soft'+(scope?' sel':''));
+    const r=pair();
+    for(const name of ['Park','South lots','Venue'])button(name,()=>{scope=name;map()},r,'soft'+(scope===name?' sel':''));
     const canvas=el('canvas');canvas.id='chart';canvas.style.marginTop='12px';
     const pins=venueMap(C,camera,nav,canvas,choose,scope);
+    if(scope==='South lots'){
+      button('Fly over the south lots',()=>choose(C.points.find(p=>p.name==='South lots overlook')));
+      para('Tap a label to visit. The gold route links both lower lots to the Trading Post. The blue arrow shows your view.');list(pins);return
+    }
     para('Choose a numbered stop to visit it. The blue arrow shows your view. Positions are approximate.');list(pins,true);
   }
   function conditions(){
@@ -130,7 +141,7 @@ export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
   }
   function photo(){
     nav.mode('Photo');open('Photo','Photography');
-    range('Field of view','fov',25,95,1,x=>Math.round(x)+'° · '+Math.round(12/Math.tan(x*Math.PI/360))+' mm');
+    range('Field of view','fov',2,95,.5,x=>Math.round(x)+'° · '+Math.round(12/Math.tan(x*Math.PI/360))+' mm');
     range('Exposure','exposure',.38,2,.01,x=>Math.log2(x).toFixed(2)+' EV');
     if(!gpu){
       range('Depth of field','aperture',0,1,.05,pct);
@@ -177,7 +188,7 @@ export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
   const toggle=(id,f)=>key===id?close():f();
   for(let [id,fn] of Object.entries(panels))$(id).onclick=()=>toggle(id==='sound'?'audio':id,fn);
   if(!document.fullscreenEnabled)$('full').hidden=true;
-  $('home').onclick=()=>{S.fov=61;close();nav.reset()};
+  $('home').onclick=()=>{close();nav.reset();S.fov=61};
   $('full').onclick=full;$('close').onclick=close;$('show').onclick=hide;$('prompt').onclick=()=>nav.takeSeat();
   for(const m of modes){
     const b=button(m,()=>{

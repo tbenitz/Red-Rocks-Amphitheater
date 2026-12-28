@@ -12,7 +12,7 @@ export function testPlaza(C) {
     ['Visitor restroom',25.68,25.68,[[-22.07,103.75],[-22.07,101],[-28,101],[-28,92.85]]],
     ['North concessions to restroom',0,0,[[-28.62,.95],[-28.62,-7],[-32.31,-7],[-32.31,-11.41]]],
     ['South concessions to restroom',0,0,[[31.03,.95],[31.03,-6.8],[32.31,-6.8],[32.31,-11.41]]],
-    ['Trading Post to porch',-46.955,-47,[[177.69,-117],[206.6,-117]]]
+    ['Trading Post to porch',-46.955,-47,[C.postPosition(174,-117),C.postPosition(206.6,-117)]]
   ];
   let samples=0;
   function check(name,x,y,z,old) {
@@ -36,7 +36,7 @@ export function testPlaza(C) {
     walk(name+' return',b,a,xy.slice().reverse());
   }
   const names=['Top Plaza','Visitor Center','Red Rocks Museum','Music Alley','Ship Rock Grille',
-    'Row 71 terrace','Visitor restrooms','North Concessions','South concessions','Signature tunnel','Trading Post'];
+    'Row 71 terrace','Visitor restrooms','North Concessions','South concessions','Signature tunnel','Tunnel entrance','Trading Post'];
   for(const name of names){
     const stop=C.points.find(p=>p.name===name);
     if(!stop)throw new Error('Missing stop '+name);

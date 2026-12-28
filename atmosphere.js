@@ -139,7 +139,8 @@ export function atmosphere(C,renderer,camera,gpu){
     skybox.setRGB(.011+day*.51+gold*.42,.018+day*.63+gold*.13,.05+day*.76-gold*.19);
     sky.material.color.setRGB(.009+day*(1.18-cloud*.39)+gold*.66,.016+day*(1.13-cloud*.4)-gold*.15,.047+day*(1.14-cloud*.42)-gold*.38);
     for(const k of ['r','g','b'])sky.material.color[k]=max(.004,sky.material.color[k]);
-    scene.fog.color.copy(skybox);scene.fog.density=(fog?.015:w===6?.0067:.00042+cloud**2*.0016)*(.75+.25*day);
+    scene.fog.color.copy(skybox);scene.fog.density=(fog?.015:w===6?.0067:w<2||w===8?.000205+cloud**2*.00063:.00042+cloud**2*.0016)*(.75+.25*day);
+    C.horizon?.(day,w);
     if(w>=2&&w!==8)sky.visible=false;else sky.visible=true;
     sun.color.setRGB(1,.925-.46*gold,.805-.61*gold);sun.intensity=3.12*day*(1-.92*cloud)*clamp(alt*5+.23)+flash*4;
     hemi.intensity=.18+(.87+.44*cloud)*day+flash*2;

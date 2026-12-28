@@ -1,3 +1,4 @@
+import {denver} from './denver.js';
 // Georeferenced park and its walking surfaces, in metres in the same frame as the stage.
 // Heights derive from the USGS NED via Mapzen. See campus.md for survey limits.
 import {guide, heights} from './terrain.js';
@@ -60,10 +61,17 @@ export function campus(C) {
     glass=mat(0x364950,'',{roughness:.19,metalness:.38});
   C.routes??=[];
 
-  // Plane gradients fitted to perimeter DEM samples. Mild adjustments at paths and entries.
+  // Refine the generalized map at the upper apron, south shoulder and clipped
+  // gravel corners visible in the USGS return-intensity raster and orthophoto.
+  const edgesSouth={
+    68:[[500,228],[484,229],[459,210],[434,206],[402,193],[365,180],[343,194],[333,193],[281,169],[222,171],[220,80],[227,66],[315,126],[346,139],[373,145],[442,145],[485,184],[503,196],[506,202]],
+    67:[[396,-361],[410,-348],[435,-332],[442,-325],[458,-315],[456,-307],[458,-286],[438,-258],[431,-255],[310,-255],[306,-266],[375,-354],[382,-359]],
+    66:[[629,-419],[629,-332],[603,-330],[596,-336],[581,-345],[564,-348],[550,-347],[491,-332],[477,-333],[456,-342],[413,-370],[416,-414],[433,-441],[491,-445],[506,-451]]
+  };
+  // South planes fitted to classified ground returns inside each perimeter.
   const lots=[];
   function park(id,name,a,b,c,material,spot,aim,surface) {
-    const poly=guide[id].slice(0,-1), level=(x,z)=>a*x+b*z+c;
+    const poly=edgesSouth[id]||guide[id].slice(0,-1), level=(x,z)=>a*x+b*z+c;
     const xx=poly.map(p=>p[0]),zz=poly.map(p=>p[1]);
     const bounds=[min(...xx),min(...zz),max(...xx),max(...zz)];
     const edges=poly.map(([u,v],i)=>{
@@ -81,11 +89,11 @@ export function campus(C) {
     'South end of the paved lot. Take the North Walk around Creation Rock or climb toward Top Circle.');
   const ln=park(78,'Lower North Lot',-.0396,.0364,-17.3,gravel,[-269,-194],[-239,-190],
     'The triangular red gravel lot beside Trading Post Road. The linking trail climbs toward Upper North.');
-  const us=park(68,'Upper South Lot',-.052,.04,-22,gravel,[249,101],[222,81],
+  const us=park(68,'Upper South Lot',-.05203,.05596,-25.641,gravel,[246,99],[310,151],
     'The accessible paved apron and elongated gravel lot meet the elevated South Ramp at the north end.');
-  const ls1=park(67,'Lower South Lot 1',-.0893,.0248,-27.8,gravel,[330,-281],[300,-263],
+  const ls1=park(67,'Lower South Lot 1',-.09062,.01992,-28.938,gravel,[330,-281],[432,-300],
     'The closer of the two lower southern parking areas. Follow the walking route toward the Trading Post.');
-  const ls2=park(66,'Lower South Lot 2',-.0828,.0382,-26.11,gravel,[443,-377],[418,-349],
+  const ls2=park(66,'Lower South Lot 2',-.07917,.04524,-25.436,gravel,[443,-377],[592,-393],
     'Beyond the curve of Red Rocks Park Road, east of Lower South Lot 1.');
   const tc=park(77,'Top Circle Lot',0,0,38.8,concrete,[-139,160],[-110,154],
     'The high turnaround above Upper North. Follow the sloping pedestrian concourse toward the plaza.');
@@ -121,7 +129,7 @@ export function campus(C) {
       const d=lotDistance(x,z,lot);
       if(d<24)y=mix(y,lot.level(x,z),smooth((24-d)/21));
     }
-    return mix(y,-47,smooth((20-sdist(x,z,165,-137,225,-95))/17));
+    return mix(y,-47,smooth((20-sdist(x,z,151,-188,241,-110))/17));
   }
   const paths=[];
   function route(name,xyz,w,kind='path',rail=false) {
@@ -161,7 +169,7 @@ export function campus(C) {
     for(const v of p){
       const q=nearest(v[0],v[2]);
       if(q.dist<6)v[1]=mix(v[1],q.y,smooth((6-q.dist)/5));
-      for(const l of lots) if(lotDistance(v[0],v[2],l)<4.1)v[1]=l.level(v[0],v[2]);
+      for(const l of lots) if(lotDistance(v[0],v[2],l)<(l===ls1?6:4.1))v[1]=l.level(v[0],v[2]);
     }
     return route(name,p,w,k);
   }
@@ -178,19 +186,21 @@ export function campus(C) {
     ['Upper North',[-241,168.9],[-221,151]],['Lower North',[-401,-263],[-393,-235]],
     ['Lower North',[-254,-211],[-266,-190]],['Upper South',[247,57],[238,84]],
     ['Upper South',[333,118],[327,146]],['Upper South',[463.2,139.7],[452,170]],
-    ['Lower South 1',[327,-339],[341,-307]],['Lower South 1',[411,-372],[396,-349]],
+    ['Lower South 1',[327,-339],[341,-307]],['Lower South 1',[400,-380],[390,-347]],
     ['Lower South 2',[397,-383],[440,-392]],['Lower South 2',[587,-338],[589,-366]],
     ['Jurassic',[-392,-1091],[-384,-1055],[-404,-1013]]
   ].forEach(([name,...curve])=>link(name+' entry',curve));
+  link('Trading Post entry',[[194.5,-185.2],[199,-172],[206,-166]],6.6);
+  link('Trading Post exit',[[225,-199],[230,-188],[222,-177]],6.6);
   const pathRef=(name,p,w=2.1)=>traced(name,p,w,'trail');
-  pathRef('Trading Post Trail',[[197,-95],...guide[265].slice(4)]);
+  pathRef('Trading Post Trail',[[207,-149],[196,-133],...guide[265]]);
   pathRef('Red Rocks Trail',guide[266]);
   pathRef('Dakota Ridge connection',guide[267]);
   pathRef('Geologic Overlook Trail',[...guide[270].slice().reverse(),...guide[269]]);
   pathRef('Overlook spur',guide[271]);
   pathRef('Will Call Trail',[[189,-156],...guide[282],[65,-397]],2.5);
   pathRef('Lower South trail',guide[284],2.8);
-  pathRef('Trading Post connection',[[154,-155],[166,-139],[176,-119],[183,-117]],3);
+  pathRef('Trading Post connection',[[158.8,-151],[179,-156],[195,-155.6],[211.4,-142.33]],3);
   const ramp=route('South Ramp',[
     us.xyz([241,95]),us.xyz([226,81]),[213,-29.5,69],[199,-27.8,58],[179,-25,49],[167,-23.5,44],
     [156,-21.7,35],[150,-20.3,25],[148,-19.5,20],[144,-18.6,16],[135,-17.3,12],
@@ -207,7 +217,7 @@ export function campus(C) {
   ],7.25,'walk',true);
   // A paved switchback near Elbow Lot links the Trading Post and lower Drop-Off.
   const back=route('South entrance approach',[
-    [172,-47,-117],[170,-46.05,-112],[166,-45.7,-103],[162,-44.8,-90],[151,-42,-75],[131,-38,-61],
+    [179,-47,-156],[173,-47,-138],[172,-47,-117],[170,nearest(170,-112).y,-112],[166,nearest(166,-103).y,-103],[162,-43.7,-90],[151,-42,-75],[131,-38,-61],
     [118,-36,-54],[110,-33,-45],[100,-30,-36],[97,-28,-26],[91,-25,-21],
     [80,-21,-24],[66,-18,-32],[56,-15,-32],[50,-13,-26],[51,-11,-18],
     [59,-8.6,-11],[63,-6.8,1]
@@ -302,7 +312,7 @@ export function campus(C) {
       if(tube<7)h=mix(h,-4.65,smooth((7-tube)/4.5));
       if(ax<42&&z<8&&z>-22)h=min(h,-.55);
     }
-    const post=sdist(x,z,170,-137,225,-95);
+    const post=sdist(x,z,151,-188,241,-110);
     if(post<12)h=mix(h,-47,smooth((12-post)/8));
     return h;
   }
@@ -438,7 +448,8 @@ export function campus(C) {
     }
   }
   lots.forEach(l=>apron(l));
-  apron(us,[[222.5,79],[228,67],[260,90],[263,155],[224.8,160]],asphalt,.027);
+  apron(us,[[220,80],[227,66],[244,78],[241,168],[222,170]],asphalt,.027);
+  apron({level:()=>-47},[[168,-160],[186,-177],[218,-192],[235,-184],[222,-166],[209,-155],[197,-149],[174,-148]],asphalt,.02);
   const rails=[];
   for(const {name,pts,w,kind,rail} of paths) {
     const road=kind==='road',bridge=kind==='bridge',stairs=kind==='stairs';
@@ -594,16 +605,7 @@ export function campus(C) {
     point('Rock Ridge Tunnel',...alameda[ti-2],...alameda[ti+1].map((a,i)=>i===1?a+1.8:a),'A road cut through Lizard Head Rock leads to Upper North and Top Circle. Distinct from the signature tunnel under the amphitheatre.');
   }
 
-  // Small-scale Denver profile on a compressed distant horizon at the downtown bearing.
-  const skyline=mat(0x6e8191,'',{roughness:.57});
-  for(let i=0;i<142;i++){
-    const x=-394+(rnd()-.5)*438,z=-2710-rnd()*190;
-    const h=10+rnd()**2*36*max(.1,1-abs(x+400)/190);
-    B(x,-134+h*.5,z,2.5+rnd()*5,32+h,5+rnd()*9,skyline,.23);
-  }
-  for(let i=0;i<4;i++)B(-438,-116+i*11,-2711,11-i*1.3,19,11-i*1.3,skyline,.23);
-  B(-400,-96,-2714,8.3,59,8.3,skyline,.23);
-  B(-374,-97,-2733,7.3,59,8.3,skyline,.23);
+  denver(C);
 
   // Keep traffic on the graded road splines. Parked cars are hidden with the
   // population disabled, even if a parking district has already streamed in.
@@ -651,7 +653,7 @@ export function campus(C) {
   frame((dt,t,camera,state)=>{parked.visible=!!state.people});
   function marker(text,x,y,z,a=0,w=3.55) {
     B(x,y+1.54,z,w,.68,.078,wood,a);
-    detail(x,y,z,145,()=>sign(text,x+.045*sin(a),y+1.54,z+.045*cos(a),w-.09,.59,a,'#623623','#fff2cf'));
+    detail(x,y,z,225,()=>sign(text,x+.045*sin(a),y+1.54,z+.045*cos(a),w-.09,.59,a,'#623623','#fff2cf'));
     for(const d of [-1,1]){
       const u=x+d*w*.34*cos(a),v=z-d*w*.34*sin(a);
       B(u,y+.62,v,.125,1.68,.126,steel,a);
@@ -676,7 +678,7 @@ export function campus(C) {
     const [x0,z0,x1,z1]=bounds;
     const yaw=atan2(spot[0]-aim[0],spot[1]-aim[1]);
     const [xt,yt,zt]=xyz(spot);
-    const px=xt+3.7*cos(yaw)-3.2*sin(yaw),pz=zt-3.7*sin(yaw)-3.2*cos(yaw);
+    const px=xt+3.1*cos(yaw)-5.4*sin(yaw),pz=zt-3.1*sin(yaw)-5.4*cos(yaw);
     marker(lot.name.toUpperCase(),px,level(px,pz),pz,yaw);
     const stalls=[],lights=[];
     for(const [i,e] of lot.edges.entries()) {
@@ -705,13 +707,26 @@ export function campus(C) {
       }
     }
     const cars=[];
-    const n=Math.max(1,Math.floor(stalls.length/17));
+    const south=!!edgesSouth[id];
+    const n=Math.max(1,Math.floor(stalls.length/(south?58:17)));
+    // Pale parallel wheel tracks on gravel, keeping both road entries open.
+    if(south){
+      const tracks=mat(0xf1c5a3,'gravel');
+      for(const [x,z,a] of stalls){
+        if(lot===us&&x<244)continue;
+        for(const d of [-.76,.76]){
+          const u=x+d*cos(a),v=z-d*sin(a),slope=level(u+sin(a),v+cos(a))-level(u,v);
+          B(u,level(u,v)+.032,v,.29,.02,4.9,tracks,a,-atan2(slope,1))
+        }
+      }
+    }
     for(let i=0;i<stalls.length;i+=n) {
-      const [x,z,a]=stalls[i];
+      const j=Math.min(stalls.length-1,i+Math.floor(n*(.5+.49*sin(3.84*i))));
+      const [x,z,a]=stalls[j];
       cars.push([x,level(x,z),z,a+(i%2?PI:0),palette[(i+1)%palette.length],i%2]);
     }
     C.group(parked,()=>{
-      detail(...xyz([(x0+x1)*.5,(z0+z1)*.5]),320,()=>cars.forEach(c=>vehicle(...c)));
+      detail(...xyz([(x0+x1)*.5,(z0+z1)*.5]),south?810:320,()=>cars.forEach(c=>vehicle(...c)));
     });
     const signs=stalls.slice().sort(([x,z],[a,b])=>hypot(x-xt,z-zt)-hypot(a-xt,b-zt)).slice(0,3);
     for(const [x,z,a] of signs) {
@@ -722,7 +737,7 @@ export function campus(C) {
     }
     detail(...xyz([(x0+x1)*.5,(z0+z1)*.5]),248,()=>{
       for(const [x,z,a] of stalls) {
-        if(lot===tc||lot===un||lot===us&&x<263) {
+        if(lot===tc||lot===un||lot===us&&x<241) {
           const u=x+1.48*cos(a),v=z-1.48*sin(a);
           const slope=(level(u+sin(a),v+cos(a))-level(u,v));
           B(u,level(u,v)+.054,v,.087,.014,5.28,white,a,-atan2(slope,1));
@@ -741,7 +756,19 @@ export function campus(C) {
   marker('SOUTH RAMP    ↗',229,us.level(229,87),87,PI*.28);
   marker('←    NORTH WALK',-188,un.level(-188,67),67,-PI*.4);
   marker('TOP PLAZA    →',-131,38.8,149,-PI*.39);
-  marker('TRADING POST    ↑',172,-47,-125,-PI*.5);
+  marker('←    TRADING POST',313,ls1.level(313,-270),-270,1.4);
+  marker('←    LOWER SOUTH  1',434,ls2.level(434,-373),-373,1.93);
+  marker('TRADING POST    ↗',180,-47,-151,-PI*.46);
+  marker('TRADING POST    →',202,-47,-165,-.74);
+  marker('LOWER SOUTH  1',348,ls1.level(348,-305),-305,-2.77);
+  marker('LOWER SOUTH  2',429,ls2.level(429,-385),-385,-1.32);
+  marker('UPPER SOUTH',242,us.level(242,88),88,2.88);
+  // Small paved forecourt independent of the seven main event lots.
+  for(let i=0;i<12;i++){
+    const x=184+i*3.02,z=-163-i*1.49;
+    B(x,-46.97,z,.106,.025,5.25,white,.46);
+    if(i<11)B(x+2.46,-46.91,z+1.49,1.89,.16,.23,concrete,.46)
+  }
   marker('WILL CALL    →',180,approach(180,-184),-184,PI*.11);
 
   // Small sandstone ticket buildings at the road fork.
@@ -761,7 +788,7 @@ export function campus(C) {
   const scrub=mat(0x817148),pine=mat(0x405032);
   function plantable(x,z,r=2.7) {
     if(abs(x)<124&&z>-28&&z<130)return false;
-    if(sdist(x,z,164,-143,231,-91)<1||nearest(x,z).dist<r)return false;
+    if(sdist(x,z,165,-172,248,-105)<1||nearest(x,z).dist<r)return false;
     for(const lot of lots)if(lotDistance(x,z,lot)<r)return false;
     return true;
   }

@@ -21,6 +21,14 @@ The site runs from static files. In GitHub Pages, select **Deploy from a branch*
 | F / H / Esc | Fullscreen, hide the interface or restore controls |
 | Red Rocks mark | Return to the opening view |
 
+### Find the tunnels, parking and skyline
+
+- Press **L** and choose **Tunnel entrance** to start beside North Concessions. Walk down the marked stairs, turn right, then right again to climb to the sound booth. **Signature tunnel** starts inside. The entry is an interpretation for this model. **Rock Ridge Tunnel** is the separate road tunnel on West Alameda Parkway.
+- Press **M** and choose **South lots**. Select a label or fly over the three parking areas. Follow the gold line from either lower lot to the Trading Post, enter below the bell and continue through the shop to the rear porch. Upper South connects to the South Ramp.
+- Press **L** and choose **Denver skyline** for a 5° telephoto view from Top Plaza. The city stays at its modeled distance when you change the lens. Scroll out for the wide view or choose a different stop to restore the previous lens. Clear skies give the best visibility.
+
+![South lots, Trading Post and South Ramp on the north-up map](previews/South-map.png)
+
 For a first visit, open **Map**, choose **Upper South Lot**, and follow the South Ramp and stairway to the stage. Continue up the south steps to Top Plaza. The round entrance tower is on the north side. Go down to the galleries and the grille. The outside terrace stairs also lead back to Top Plaza. **Tour** offers both approaches, a flyover and a separate tour of the interpreted backstage tunnel. **Seats** changes the row and lateral position. Tap a selected mode again to close its controls.
 
 Choose a production and visitor level in **Settings**. Use the clock to change weather, local date and time. Sound starts only after you enable it. Music is read locally. Photo mode can save a PNG up to 3840 × 2160, depending on aspect ratio and browser limits.
@@ -35,7 +43,7 @@ Choose a production and visitor level in **Settings**. Use the clock to change w
 | [Production and backstage](plaza.md) | Documented backstage passage toward the mixing position | Service corridor, stair alignment, clearance, marks and equipment. No passage to the restaurant is established by the sources reviewed. |
 | Main geological formations | LiDAR-derived profiles of Creation Rock, Ship Rock and Stage Rock | Obscured surfaces, cropped edges, small cracks, colour, erosion and undercuts |
 
-The linked inventories include area-specific sources and reconstruction decisions. There are 33 selectable viewpoints including five aerial views. The seven lot footprints are individual polygons. The parking areas, stage, galleries and restaurant share one coordinate frame. The map is oriented north up. Viewpoint selection is optional.
+The linked inventories include area-specific sources and reconstruction decisions. There are 36 selectable viewpoints including six aerial views. The seven lot footprints are individual polygons. The parking areas, stage, galleries and restaurant share one coordinate frame. The map is oriented north up. Viewpoint selection is optional.
 
 ### From point returns to sandstone
 
@@ -52,6 +60,12 @@ The [venue's architecture account](https://www.redrocksonline.com/our-story/arch
 | ![Seat view](previews/Seats.jpg) | ![Show](previews/Show.jpg) |
 | **Ship Rock Grille** | **Signature tunnel** |
 | ![Grille](previews/Grille.jpg) | ![Tunnel](previews/Tunnel.jpg) |
+
+| **South lots and Trading Post** | **Trading Post entrance** |
+| --- | --- |
+| ![South parking from above](previews/South.jpg) | ![Trading Post and shop door](previews/Post.jpg) |
+| **Tunnel stairs at North Concessions** | **Downtown from Top Plaza, telephoto** |
+| ![Signed entrance](previews/Entrance.jpg) | ![Denver skyline](previews/Denver.jpg) |
 
 ## Source and assets
 

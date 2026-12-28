@@ -1,7 +1,7 @@
 // Red Rocks | public buildings. Distances in metres in the shared bowl frame.
 // Survey references, assumptions and intentional simplifications are in plaza.md.
 export function plaza(C) {
-  const {T,box:B,cyl:Y,beam:L,block:hit,mat:M}=C, p=Math.PI, {sin,cos,abs,hypot}=Math;
+  const {T,box:B,cyl:Y,beam:L,mat:M}=C, p=Math.PI, {sin,cos,abs,hypot}=Math;
   const U=30.48,F=25.68, A=-47, tau=p*2;
   const tan=M(0xc19a82,'concrete'), sandstone=M(0xba7356,'stone'), trim=M(0xa56850,'concrete'),
     rock=M(0xb15f40,'sandstone'), iron=M(0x343235,'iron'), white=M(0xf3eee2), bronze=M(0xb58951,'iron'),
@@ -13,6 +13,16 @@ export function plaza(C) {
   let seed=617;
   const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   const within=(v,a,b)=>v>=a&&v<=b, clamp=t=>Math.max(0,Math.min(1,t));
+  // Fit the existing floor plan to the long and short roof axes in the 2020 scan.
+  const ca=Math.cos(.68),sa=Math.sin(.68);
+  const post=(x,z)=>[218+ca*(x-193)-sa*(z+117),-137+sa*(x-193)+ca*(z+117)];
+  const local=(x,z)=>[193+ca*(x-218)+sa*(z+137),-117-sa*(x-218)+ca*(z+137)];
+  C.postPosition=post;
+  let placingPost=false;
+  function hit(x,z,w,d,lo,hi,a=0){
+    if(placingPost)C.block(...post(x,z),w,d,lo,hi,a-.68);
+    else C.block(x,z,w,d,lo,hi,a);
+  }
   const wall=(x,y,z,w,h,d,m=sandstone,a=0)=>{B(x,y+h/2,z,w,h,d,m,a);hit(x,z,w,d,y,y+h,a)};
   const slab=(x,y,z,w,d,m=tan,h=.22)=>B(x,y-h/2,z,w,h,d,m);
   const fence=(x,y,z,u,v,m=iron)=>{
@@ -89,7 +99,7 @@ export function plaza(C) {
   function bench(x,y,z){
     for(let i=0;i<5;i++)B(x,y+.49,z+(i-2)*.095,2.12,.045,.085,oak);
     for(let k of [-1,1])B(x+k*.76,y+.225,z,.1,.45,.44,iron);
-    C.sit(x,y,z,0);hit(x,z+.24,2.1,.064,y,y+.48);shade(x,y,z,3.54,1.02);
+    if(placingPost){const [u,v]=post(x,z);C.sit(u,y,v,-.68)}else C.sit(x,y,z,0);hit(x,z+.24,2.1,.064,y,y+.48);shade(x,y,z,3.54,1.02);
   }
   function planter(x,y,z,size=3){
     shade(x,y,z,size*1.59,2.81);wall(x,y,z,size,.64,1.65);B(x,y+.63,z,size-.18,.06,1.45,dark);
@@ -265,7 +275,7 @@ export function plaza(C) {
       return x<-14?'Visitor Center':'Red Rocks Museum';
     }
     if(abs(x)>25&&abs(x)<37&&z<-3&&z>-14&&y>-.2&&y<3)return 'Restrooms';
-    if(abs(x-193)<8.6&&abs(z+117)<11.65&&y<A+4)return 'Trading Post';
+    if(x>190&&y<A+4){const [u,v]=local(x,z);if(abs(u-193)<8.6&&abs(v+117)<11.65)return 'Trading Post'}
     return null;
   });
   district('Top Plaza • Visitor Center envelope',0,U,103,1450,()=>{
@@ -724,7 +734,9 @@ export function plaza(C) {
     fence(-27.66,0,-3.53,-25.34,-3.53);
     B(-26.49,2.39,.08,2.53,.43,.11,iron);
     for(let x of [-27.64,-25.35])B(x,1.1,.08,.077,2.2,.08,iron);
-    sign('TUNNEL    /    VIRTUAL ENTRY',-26.49,2.4,.144,2.46,.36);
+    sign('SIGNATURE TUNNEL  ↓',-26.49,2.4,.144,2.46,.36,0,'#783918','#fff4ce');
+    for(let j=0;j<22;j++)B(-26.5,-4+4*(j+1)/22+.005,-4.8+(j+1)*.225-.02,2.21,.012,.044,bronze);
+    for(let x of [-27.64,-25.35])B(x,2.69,.08,.22,.115,.21,warm);
     sign('SOUND BOOTH   →',-26.43,-2.38,-6.753,1.85,.32);
     sign('←   STAGE',-.08,-2.38,-6.753,1.86,.32);
   });
@@ -756,8 +768,13 @@ export function plaza(C) {
     B(-28.62,2.71,-2.41,.065,.4,.073,iron);
     B(-29.15,2.91,-2.41,1.2,.066,.073,iron);
   });
-  C.floor((x,z)=>within(x,176,206)&&within(z,-130,-104)?A+.045:null);
-  district('Trading Post • Pueblo Revival and cactus garden',193,A,-117,750,()=>{
+  C.floor((x,z)=>{
+    if(x<190||x>250||z< -170||z> -105)return null;
+    const [u,v]=local(x,z);
+    return within(u,173,206)&&within(v,-130,-104)?A+.045:null
+  });
+  placingPost=true;
+  district('Trading Post • Pueblo Revival and cactus garden',218,A,-137,1050,()=>{
     const stucco=M(0xbd7655,'concrete');
     slab(193,A+.045,-117,17.1,23.46,tan,.45);
     slab(180.22,A+.045,-117,8.5,3.52,tan,.28);
@@ -830,12 +847,15 @@ export function plaza(C) {
       for(let s of [-1,1]){
         B(212,A+.46,z+s*.84,2.46,.098,.31,oak);
         B(212+s*.84,A+.398,z,.123,.74,1.85,dark);
-        C.sit(212,A,z+s*.84,s>0?0:p)
+        const [u,v]=post(212,z+s*.84);C.sit(u,A,v,(s>0?0:p)-.68)
       }
       hit(212,z,2.44,.96,A,A+.91);shade(212,A,z,3.65,2.84);
       C.tree(216,A,z,6.4);C.tree(209,A,z+2.47,5)
     }
   });
+  placingPost=false;
+  const [ox,oz]=post(0,0);
+  group.position.set(ox,0,oz);group.rotation.y=-.68;
   C.point('Top Plaza',-5.64,U,90.98,-5,15.5,28,'The visitor center is beneath this roof. Use the round stair lobby at the north end or follow the outdoor stairs down to the west terrace.');
   C.point('Visitor Center',-24,U,97.15,-24,U+1.53,104,'Enter the round tower and descend the stairs. The lift on the right moves when you stand inside. Interior geometry is estimated.');
   C.point('Red Rocks Museum',-1.4,F,95.62,0,F+1.67,88.5,'An illustrated chronology and original interpretive panels stand in for the rotating collections. Walk through the central aisle to Music Alley.');
@@ -846,5 +866,7 @@ export function plaza(C) {
   C.point('North Concessions',-31.91,0,.95,-31.91,1.64,-4.3,'The north entrance serves the stage level. Walk around the stall to reach the restroom.');
   C.point('South concessions',30.83,0,.94,30.91,1.58,-4.25,'Food stands mark the south approach. This is an interpretation of the 6400 and Birdcall locations.');
   C.point('Signature tunnel',0,-4,-4.49,0,-.31,5.74,'The historic backstage passage reaches the sound booth. The public does not normally have access. Its approach and dimensions are estimated. Marks are original drawings.');
-  C.point('Trading Post',177.64,A+.045,-117,184.6,A+3.41,-117,'W. R. Rosche designed the Pueblo Revival Trading Post, which opened in 1931. The souvenir shop, porch and cactus garden are interpretations.');
+  C.point('Tunnel entrance',-26.5,0,4.74,-26.5,.47,.05,'Beside North Concessions, descend the stairs and turn right. At the far end turn right again to climb toward the sound booth. This is a virtual entrance.');
+  const [sx,sz]=post(174,-117),[dx,dz]=post(184.6,-117);
+  C.point('Trading Post',sx,A+.045,sz,dx,A+3.96,dz,'W. R. Rosche designed the Pueblo Revival Trading Post, which opened in 1931. The souvenir shop, porch and cactus garden are interpretations.');
 }

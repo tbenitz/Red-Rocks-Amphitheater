@@ -33,6 +33,19 @@ export function testCampus(C) {
     check(p&&Math.abs(p.y-C.ground(p.x,p.z,p.y))<.25&&!C.hits(p.x,p.y,p.z),name+' has a blocked arrival');
   }
   for(const r of C.routes)if(r.type!=='lot')walk(r.name,r.points);
+  // Exercise the complete route from each lower arrival through the front
+  // door to the porch. Crossing the road and joining the trail matter here.
+  const lower=C.routes.find(r=>r.name==='Lower South trail').points;
+  const post=C.routes.find(r=>r.name==='Trading Post connection').points;
+  for(const [id,x0] of [[1,319.6375],[2,429.5]]){
+    const p=C.points.find(pt=>pt.name==='Lower South Lot '+id);
+    const i=lower.findIndex(q=>Math.abs(q[0]-x0)<.01);
+    const [x,z]=C.postPosition(205,-117);
+    const route=[[p.x,p.y,p.z],...lower.slice(i),...post.slice(1),[x,-47,z]];
+    check(i>=0,'Missing trail junction for Lower South '+id);
+    walk('Lower South '+id+' to shop',route);
+    walk('Shop to Lower South '+id,route.reverse())
+  }
   for(const [key,name] of [['south','Upper South Lot'],['north','Upper North Lot'],['top','Top Circle Lot']]) {
     const p=C.points.find(a=>a.name===name),tour=C.campusTours[key];
     if(!p||!tour){failures.push(name+' to venue path missing');continue}

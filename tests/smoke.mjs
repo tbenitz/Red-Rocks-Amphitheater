@@ -59,6 +59,27 @@ try{
     }
     for(const k of ['Seats','Tour','Photo','Walk','Drone'])click('[data-kind="'+k+'"]');
     click('#home');const {state,nav,camera,C}=pp;
+    click('#map');
+    const south=[...document.querySelectorAll('#body button')].find(b=>b.textContent==='South lots');
+    south.click();
+    const names=[...document.querySelectorAll('#body .list button')].map(b=>b.textContent);
+    for(const a of ['Upper South Lot','Lower South Lot 1','Lower South Lot 2','Trading Post','South Ramp']){
+      if(!names.some(n=>n.startsWith(a)))throw Error('Missing south label '+a)
+    }
+    click('#close');
+    const before=state.fov,visit=name=>nav.go(C.points.find(p=>p.name===name));
+    visit('Denver skyline');
+    const distance=Math.hypot(nav.last.u-camera.position.x,nav.last.w-camera.position.z);
+    if(state.fov!==5||distance<20000||distance>21000||camera.far<distance)throw Error('Downtown view');
+    const city=pp.scene.getObjectByName('Downtown Denver • 2020 USGS 3DEP');
+    city.geometry.computeBoundingBox();
+    const box=city.geometry.boundingBox;
+    if(box.max.y< -160||box.max.y> -134||box.max.z> -18500||box.min.z< -21800)throw Error('City bounds');
+    visit('Tunnel entrance');
+    if(state.fov!==before)throw Error('Telephoto lens did not reset');
+    nav.keys.add('KeyW');for(let i=0;i<298;i++)nav.step(.016);nav.keys.clear();
+    if(camera.position.z> -4.9||camera.position.y> -1.5)throw Error('Tunnel stairs');
+    click('#home');
     const start=camera.position.clone();nav.keys.add('KeyW');for(let i=0;i<15;i++)nav.step(.015);nav.keys.clear();
     if(camera.position.distanceTo(start)<.5)throw Error('No motion');
     click('[data-kind="Seats"]');let input=document.querySelector('#row');input.value=70;input.oninput();

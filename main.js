@@ -34,7 +34,7 @@ export async function start(){
   if(new URLSearchParams(location.search).has('low'))state.quality=0;
   const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Red Rocks 3D view. Drag to look around. Use W A S D to move.');
   $('view').append(canvas);
-  const scene=new T.Scene(),C=context(T,scene,state),camera=new T.PerspectiveCamera(state.fov,innerWidth/innerHeight,.065,7900);
+  const scene=new T.Scene(),C=context(T,scene,state),camera=new T.PerspectiveCamera(state.fov,innerWidth/innerHeight,.065,36000);
   const env=atmosphere(C,renderer,camera,gpu);
   const photo=lens(T,renderer,scene,camera,state,gpu);
   const assets=Promise.all([landmarks(C),lanterns(C)]);
@@ -45,7 +45,10 @@ export async function start(){
   $('status').textContent='Opening the galleries';await next();plaza(C);
   await assets;
   C.flush();population(C);
+  C.point('Denver skyline',5,30.48,89,-4020,-266,-20028,'Looking east-northeast from Top Plaza, about 20.5 km toward downtown Denver. Scroll to widen the view. Use clear skies for the best visibility.');
+  C.points.at(-1).fov=5;
   const scenic=[
+    ['South lots overlook',320,536,-45,355,-48,-107,'Upper South sits uphill from the Trading Post. Across the road, the smaller Lower South 1 joins Lower South 2 by a footpath.'],
     ['Creation Rock',-6,62,-6,-63,54,51,'The taller northern monolith forms a steep acoustic wall.'],
     ['Ship Rock',-9,52,14,56,41,70,'The tilted layers rise south of the seating bowl.'],
     ['Stage Rock',23,23,-2,0,6,-33,'This smaller formation sits just beyond the copper canopy.'],

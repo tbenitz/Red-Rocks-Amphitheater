@@ -8,7 +8,7 @@ entry=Path('index.html').read_text()
 entry=entry.replace('<link rel="stylesheet" href="style.css">','<style>'+Path('style.css').read_text()+'</style>')
 entry=re.sub('<script type="importmap">.*?</script>','',entry,flags=re.S)
 entry=entry[:entry.index("if(location.protocol===")]
-files=['main','assets','atmosphere','bowl','campus','controls','interface','lens','map','plaza','population','sound','storage','terrain','world']
+files=['main','assets','atmosphere','bowl','campus','denver','denver-data','controls','interface','lens','map','plaza','population','sound','storage','terrain','world']
 modules={}
 for file in [*(Path(x+'.js') for x in files),*sorted(Path('lib').glob('*.js'))]:
     if file.name=='three.tsl.min.js':continue

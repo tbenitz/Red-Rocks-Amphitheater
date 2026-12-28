@@ -9,7 +9,11 @@ export function navigation(C,camera,canvas,signal){
     yaw=atan2(x-p.x,p.z-z);pitch=atan2(y-p.y,hypot(x-p.x,z-p.z));orient()
   }
   function orient(){camera.rotation.set(pitch,-yaw,0,'YXZ')}
+  let previousLens=null;
   function mode(m){
+    if(previousLens!==null&&m!=='Photo'){
+      state.fov=previousLens;previousLens=null
+    }
     if(m==='Walk'&&C.mode!=='Walk'){
       const near=C.ground(p.x,p.z,p.y-state.height);
       if(C.hits(p.x,near,p.z)||abs(near-p.y)>16){
@@ -30,6 +34,7 @@ export function navigation(C,camera,canvas,signal){
     if(!pt)return;
     C.mode=pt.fly?'Drone':'Walk';mode(C.mode);last=pt;ground=pt.y;C.feet=ground;
     p.set(pt.x,pt.y+(pt.fly?0:state.height),pt.z);look(pt.u,pt.v,pt.w);
+    if(pt.fov){previousLens=state.fov;state.fov=pt.fov}
     if(pt.name==='Row 43')seat(43,.48);
     signal('place',pt)
   }
@@ -119,7 +124,7 @@ export function navigation(C,camera,canvas,signal){
     drag=[e.clientX,e.clientY,e.pointerId]
   });
   canvas.onlostpointercapture=()=>drag=null;
-  canvas.onwheel=e=>{e.preventDefault();state.fov=clamp(state.fov+e.deltaY*.023,25,95);signal('lens')};
+  canvas.onwheel=e=>{e.preventDefault();state.fov=clamp(state.fov+e.deltaY*Math.min(.023,state.fov*.001),2,95);signal('lens')};
   window.addEventListener('blur',()=>{keys.clear();stick=[0,0]});
   window.addEventListener('keyup',e=>keys.delete(e.code));
   addEventListener('keydown',e=>{
