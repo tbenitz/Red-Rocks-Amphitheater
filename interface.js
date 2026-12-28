@@ -69,18 +69,24 @@ export function interfaceUI(C,nav,camera,{sounds,capture,gpu,refresh}){
     open('locations','Explore the park');
     if(lastPlace)para(lastPlace.info);
     const search=el('input');search.placeholder='Find a location';search.type='search';search.setAttribute('aria-label','Find a location');
-    const cutoff=C.points.findIndex(a=>a.name==='On stage'),all=C.points,building=all.findIndex(p=>p.name==='Top Plaza');
-    const highlights=['Tunnel entrance','Signature tunnel','Rock Ridge Tunnel','Denver skyline','South lots overlook','Trading Post','Upper South Lot','Lower South Lot 1','Lower South Lot 2'];
-    const other=p=>!highlights.includes(p.name);
-    const groups=[['Tunnels, skyline & south side',highlights.map(name=>all.find(p=>p.name===name))],
-      ['Amphitheatre',[all[0],...all.slice(cutoff,building)]],
-      ['Buildings & amenities',all.slice(building).filter(a=>!a.fly&&other(a))],
-      ['Parking & approaches',all.slice(1,cutoff).filter(other)],
-      ['Aerial views',all.slice(1).filter(p=>p.fly&&other(p))]];
+    const all=C.points;
+    const byName=new Map(all.map(p=>[p.name,p]));
+    function take(...names){return names.map(name=>{const pt=byName.get(name);byName.delete(name);return pt}).filter(Boolean)}
+    const groups=[
+      ['Stage & backstage',take('Tunnel entrance','Backstage','Green room','Dressing Room 2','Crew dining','Signature tunnel','Front of house','On stage')],
+      ['Trading Post',take('Trading Post','Trading Post shop','Trading Post lawn')],
+      ['Upper plaza & visitor center',take('Upper plaza view','Top Plaza','Visitor Center','South elevator','Ship Rock Grille','Row 71 terrace','Red Rocks Museum','Music Alley','Denver skyline')],
+      ['Restrooms',take('Visitor restrooms','North women’s restroom','South women’s restroom','North men’s restroom','South men’s restroom','North family room','South family room','North stage restroom','South stage restroom')],
+      ['Amphitheatre',take('Amphitheatre','Row 43','North stairs','South stairs','North Concessions','South concessions')],
+      ['Park & parking',take('Rock Ridge Tunnel','South lots overlook','Upper South Lot','Lower South Lot 1','Lower South Lot 2')]
+    ];
+    groups.at(-1)[1].push(...[...byName.values()].filter(p=>!p.fly));
+    groups.push(['Aerial views',[...byName.values()].filter(p=>p.fly)]);
     function show(){
       while(search.nextSibling)search.nextSibling.remove();
       for(const [t,pts] of groups){
-        const a=pts.filter(p=>p.name.toLowerCase().includes(search.value.toLowerCase()));
+        const q=search.value.toLowerCase().trim().replace(/^bathrooms?$/,'restroom');
+        const a=pts.filter(p=>(p.name+' '+t).toLowerCase().includes(q));
         if(a.length){heading(t);list(a)}
       }
       if(!search.nextSibling)para('No matching stops')

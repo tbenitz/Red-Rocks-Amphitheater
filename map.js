@@ -45,7 +45,7 @@ export function venueMap(C,cam,nav,canvas,choose,scope){
     ctx.fillStyle='#ffe1ad';ctx.fillText(text,x,y+.5);dot(x0,y0,2.4,'#ffcf79');
     pins.push({p,x,y,r});labels.push(p)
   }
-  const picks=south?[]:C.points.filter(p=>!p.fly&&(!closeUp?/Lot|Trading Post|Top Plaza|Box Office|Overlook|Rock Ridge/.test(p.name):!/Lot|terrace|restrooms|Trading|Rock Ridge|Row 43|Music Alley/.test(p.name)));
+  const picks=south?[]:C.points.filter(p=>!p.fly&&(!closeUp?/Lot|^Trading Post$|Top Plaza|Box Office|Overlook|Rock Ridge/.test(p.name):/^(Tunnel entrance|North Concessions|South concessions|On stage|Front of house|North stairs|South stairs|Top Plaza|Visitor Center|South elevator|Ship Rock Grille|Red Rocks Museum|Denver skyline)$/.test(p.name)));
   for(const p of picks){
     let [x,y]=project(p.x,p.z);
     if(x<0||x>w||y<0||y>h)continue;

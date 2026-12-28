@@ -308,12 +308,19 @@ export function campus(C) {
         const n=sdist(x,z,-34,88,34,126);
         h=mix(h,25.48,smooth((8-n)/5.5));
       }
-      const tube=min(sdist(x,z,-28,-7,2,6),sdist(x,z,-2,6,2,22));
+      const tube=min(sdist(x,z,-21,-21,16,-4),sdist(x,z,-2,-4,2,6),sdist(x,z,-2,6,2,22));
       if(tube<7)h=mix(h,-4.65,smooth((7-tube)/4.5));
       if(ax<42&&z<8&&z>-22)h=min(h,-.55);
     }
     const post=sdist(x,z,151,-188,241,-110);
     if(post<12)h=mix(h,-47,smooth((12-post)/8));
+    // Reverse the Trading Post transform to excavate its lower garden.
+    if(x>185&&x<267&&z> -175&&z< -85){
+      const u=193+cos(.68)*(x-218)+sin(.68)*(z+137);
+      const v=-117-sin(.68)*(x-218)+cos(.68)*(z+137);
+      const lawn=sdist(u,v,199,-129,219,-105);
+      if(lawn<12)h=mix(h,-50.08,smooth((12-lawn)/6))
+    }
     return h;
   }
 

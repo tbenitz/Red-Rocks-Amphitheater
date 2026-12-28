@@ -41,7 +41,7 @@ export function testCampus(C) {
     const p=C.points.find(pt=>pt.name==='Lower South Lot '+id);
     const i=lower.findIndex(q=>Math.abs(q[0]-x0)<.01);
     const [x,z]=C.postPosition(205,-117);
-    const route=[[p.x,p.y,p.z],...lower.slice(i),...post.slice(1),[x,-47,z]];
+    const route=[[p.x,p.y,p.z],...lower.slice(i),...post.slice(1),[x,-46.235,z]];
     check(i>=0,'Missing trail junction for Lower South '+id);
     walk('Lower South '+id+' to shop',route);
     walk('Shop to Lower South '+id,route.reverse())

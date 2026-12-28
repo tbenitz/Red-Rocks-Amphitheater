@@ -50,9 +50,12 @@ export function soundscape(C,cam){
     const a=ac.currentTime,w=C.state.weather,p=cam.position,out=room?.11:1,dist=Math.hypot(p.x,p.z-45);
     const rain=w===3||w===4;
     cam.getWorldDirection(dir);ac.listener.setPosition(p.x,p.y,p.z);ac.listener.setOrientation(dir.x,dir.y,dir.z,0,1,0);
-    wet.gain.setTargetAtTime(room?.44:.08,a,.16);
+    const passage=room==='Signature tunnel'||room==='Backstage';
+    const lounge=room?.startsWith('Dressing Room');
+    wet.gain.setTargetAtTime(passage?.68:lounge?.23:room?.44:.08,a,.16);
     for(const k in bus)bus[k].gain.setTargetAtTime(levels[k],a,.08);
-    const val={air:out*(w===8||w===4?1.8:.68+.25*sin(t*.41)),traffic:out*(.5+.39*sin(t*.33)),crowd:C.state.people?Math.max(0,1-dist/196)*C.state.people*.21:0,cafe:room==='Ship Rock Grille'?1:0,rain:rain?out:0,vent:room?1:0};
+    const val={air:out*(w===8||w===4?1.8:.68+.25*sin(t*.41)),traffic:out*(.5+.39*sin(t*.33)),crowd:C.state.people?Math.max(0,1-dist/196)*C.state.people*.21:0,cafe:room==='Ship Rock Grille'?1:room==='Crew dining'?.48:0,rain:rain?out:0,vent:room?1:0};
+    if(passage||lounge)val.crowd*=.15;
     for(const l of loops){
       l.vol.gain.setTargetAtTime(l.base*val[l.k],a,.11);
       l.pan.pan.setTargetAtTime(sin(t*.25+l.base*61)*.42,a,.05);

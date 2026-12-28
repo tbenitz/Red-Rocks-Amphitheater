@@ -23,7 +23,9 @@ The site runs from static files. In GitHub Pages, select **Deploy from a branch*
 
 ### Find the tunnels, parking and skyline
 
-- Press **L** and choose **Tunnel entrance** to start beside North Concessions. Walk down the marked stairs, turn right, then right again to climb to the sound booth. **Signature tunnel** starts inside. The entry is an interpretation for this model. **Rock Ridge Tunnel** is the separate road tunnel on West Alameda Parkway.
+- Press **L** and choose **Tunnel entrance** for the modeled north stage wing. Enter the door marked **Backstage**, descend and turn left. Take the next left to follow the curved corridor toward the sound booth. **Tour → The signature tunnel** walks this route automatically. **Green room** opens inside Dressing Room 1. **Rock Ridge Tunnel** is the road tunnel on West Alameda Parkway.
+- The backstage dining space and the restaurant are distinct. The upper **Ship Rock Grille** is reached through the Visitor Center. No source used for this reconstruction confirms a tunnel reaching the Grille. See [the layout evidence and limits](plaza.md).
+- Choose **Upper plaza view** for the roof plaza or **South elevator** to ride down into the south gallery. The **Restrooms** group includes both galleries, individual family rooms and the lower rooms on either side of the stage.
 - Press **M** and choose **South lots**. Select a label or fly over the three parking areas. Follow the gold line from either lower lot to the Trading Post, enter below the bell and continue through the shop to the rear porch. Upper South connects to the South Ramp.
 - Press **L** and choose **Denver skyline** for a 5° telephoto view from Top Plaza. The city stays at its modeled distance when you change the lens. Scroll out for the wide view or choose a different stop to restore the previous lens. Clear skies give the best visibility.
 
@@ -43,7 +45,7 @@ Choose a production and visitor level in **Settings**. Use the clock to change w
 | [Production and backstage](plaza.md) | Documented backstage passage toward the mixing position | Service corridor, stair alignment, clearance, marks and equipment. No passage to the restaurant is established by the sources reviewed. |
 | Main geological formations | LiDAR-derived profiles of Creation Rock, Ship Rock and Stage Rock | Obscured surfaces, cropped edges, small cracks, colour, erosion and undercuts |
 
-The linked inventories include area-specific sources and reconstruction decisions. There are 36 selectable viewpoints including six aerial views. The seven lot footprints are individual polygons. The parking areas, stage, galleries and restaurant share one coordinate frame. The map is oriented north up. Viewpoint selection is optional.
+The linked inventories include area-specific sources and reconstruction decisions. There are 52 selectable viewpoints including six aerial views. The seven lot footprints are individual polygons. The parking areas, stage, galleries and restaurant share one coordinate frame. The map is oriented north up. Viewpoint selection is optional.
 
 ### From point returns to sandstone
 
@@ -64,8 +66,20 @@ The [venue's architecture account](https://www.redrocksonline.com/our-story/arch
 | **South lots and Trading Post** | **Trading Post entrance** |
 | --- | --- |
 | ![South parking from above](previews/South.jpg) | ![Trading Post and shop door](previews/Post.jpg) |
-| **Tunnel stairs at North Concessions** | **Downtown from Top Plaza, telephoto** |
-| ![Signed entrance](previews/Entrance.jpg) | ![Denver skyline](previews/Denver.jpg) |
+| **Side-stage doorway** | **Downtown from Top Plaza, telephoto** |
+| ![Stage-side entrance](previews/Entrance.jpg) | ![Denver skyline](previews/Denver.jpg) |
+
+## Backstage and visitor spaces
+
+| **Dressing Room 1** | **Backstage corridor** |
+| --- | --- |
+| ![Exposed sandstone in the modeled green room](previews/Green-room.jpg) | ![Backstage corridor](previews/Backstage.jpg) |
+| **Trading Post shop** | **Trading Post lawn** |
+| ![Store and log ceiling](previews/Shop.jpg) | ![Rear porch and lawn](previews/Lawn.jpg) |
+| **Visitor Center tower** | **Upper plaza** |
+| ![Tower entrance](previews/Tower.jpg) | ![Kiosks and Ship Rock](previews/Plaza.jpg) |
+| **Visitor Center restroom** | **Family room** |
+| ![Restroom cubicles](previews/Washroom.jpg) | ![Family room](previews/Family.jpg) |
 
 ## Source and assets
 

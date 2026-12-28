@@ -78,7 +78,15 @@ try{
     visit('Tunnel entrance');
     if(state.fov!==before)throw Error('Telephoto lens did not reset');
     nav.keys.add('KeyW');for(let i=0;i<298;i++)nav.step(.016);nav.keys.clear();
-    if(camera.position.z> -4.9||camera.position.y> -1.5)throw Error('Tunnel stairs');
+    if(camera.position.z> -12.45||camera.position.y> -1.5)throw Error('Tunnel stairs');
+    click('#home');
+    visit('South elevator');
+    const advance=n=>{for(let i=0;i<n;i++){nav.step(.016);for(const fn of C.frames)fn(.016,i*.016,camera,state)}};
+    nav.keys.add('KeyW');advance(92);nav.keys.clear();advance(350);
+    if(Math.abs(C.feet-25.68)>.05)throw Error('South lift down '+C.feet);
+    nav.keys.add('KeyS');advance(81);nav.keys.clear();advance(40);
+    nav.keys.add('KeyW');advance(80);nav.keys.clear();advance(350);
+    if(Math.abs(C.feet-30.48)>.05)throw Error('South lift return '+C.feet);
     click('#home');
     const start=camera.position.clone();nav.keys.add('KeyW');for(let i=0;i<15;i++)nav.step(.015);nav.keys.clear();
     if(camera.position.distanceTo(start)<.5)throw Error('No motion');

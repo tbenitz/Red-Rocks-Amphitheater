@@ -266,7 +266,11 @@ export function bowl(C){
     face(crest,top(a,ra),top(b,rb),top(b,rb,-.22),top(a,ra,-.22),.8);
   }
   flush('2021 canopy • standing seam and Douglas fir');
-  box(0,-.082,-10.75,50.4,.16,21.5,paving);
+  // Clear the side-stage stair through the apron and the north wing.
+  box(0,-.082,-3.36,50.4,.16,6.72,paving);
+  box(0,-.082,-18.28,50.4,.16,6.44,paving);
+  box(3.52,-.082,-10.89,43.36,.16,8.34,paving);
+  box(-23,-.082,-10.89,4.4,.16,8.34,paving);
   box(0,.494,-10.67,33.6,.985,21.34,masonry);
   box(0,deck-.06,-10.67,33.62,.12,21.34,paving);
   box(0,1,-.01,33.65,.11,.085,truss);
@@ -312,11 +316,15 @@ export function bowl(C){
     box(s*22.4,16.12,-6.18,3.39,.15,10.73,edgeCap,-s*.12);
     box(s*23,4.91,-13.48,3.8,9.8,14.1,masonry);
     box(s*23,10.03,-13.48,3.87,.47,14.23,edgeCap);
-    box(s*19.45,2.97,-13.5,3.29,5.94,15.7,masonry);
+    if(s>0)box(s*19.45,2.97,-13.5,3.29,5.94,15.7,masonry);
+    else {
+      box(-19.45,2.97,-18.22,3.29,5.94,6.26,masonry);
+      box(-19.45,4.33,-10.37,3.29,3.22,9.44,masonry);
+    }
     box(s*19.45,6.02,-13.5,3.46,.18,15.79,edgeCap);
     block(s*23,-13.48,3.8,14.1,0,16);
     block(x,-1.37,1.35,1.38,0,12);
-    block(s*19.45,-13.5,3.29,15.7,0,6);
+    if(s>0)block(s*19.45,-13.5,3.29,15.7,0,6);
     box(s*24,1.38,-6.36,1.68,2.76,.18,black);
     box(s*24.56,1.12,-6.24,.08,.33,.09,steel);
     cyl(s*24.39,.47,-2.28,.085,.085,.94,mat(0xeaa62f),10);
@@ -739,7 +747,7 @@ export function bowl(C){
     const a=Math.abs(x);
     if(z < -21.5 || z > 88.04 || a > 42.4)return null;
     if(z<=0){
-      if(a>25.2||currentY< -1)return null;
+      if(a>25.2||currentY< -1||(Math.abs(x+19.45)<1.36&&z< -5.5&&z>=-13.15))return null;
       if(a<=16.8)return deck;
       if(a<18.98&&z>=-3.26&&z<=-.74)return deck*clamp((18.98-a)/2.18,0,1);
       return 0;
